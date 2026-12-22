@@ -1,0 +1,29 @@
+name: Sync Football Daily Cache
+
+on:
+  workflow_dispatch:
+  # schedule:
+  #   - cron: "0 2 * * *"   # 08:00 AM Asia/Dhaka (UTC+6)
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Sync football cache
+        run: node scripts/sync-daily.mjs
+
+      - name: Commit only valid cache files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/football.json data/football.last-good.json
+          git diff --staged --quiet || git commit -m "chore: update validated football cache"
+          git push
